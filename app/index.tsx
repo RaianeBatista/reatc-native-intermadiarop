@@ -1,23 +1,43 @@
 import { router } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { View, StyleSheet, Text, Button } from "react-native";
+import { Movie } from "../types/movie";
+import { getMovieList } from "../services/movies";
+import { MovieItem, MovieItemSkeleton } from "../components/movie-item";
 
 export default function Screen() {
-  const getProducts = async () => {//Toda requisição deve-se pôr dentro de uma função para controlar a execução
-    const response = await fetch("https://site.com/products"); // engloba a requisição numa função
-    const json = await response.json(); // lista de produtos
+  const [loading, setLoading] = useState(false);
+  const [movies, setMovies] = useState<Movie[]>([]);
 
-    //armazema os produtos em algum lugar
+  const getMovies = async () => {
+    setLoading(true);
+    const movieList = await getMovieList();
+    setMovies(movieList);
+    setLoading(false);
   };
 
   useEffect(() => {
-    // Aqui o useEfecct, com o [] vazio, fica monitorando o state, variavel ou função, e quando modificar ele executa algo, o useEffect, sempre vai ser executado pelo menos uma vez, aqui quando o componente for renderizado pela primeira vez
-    getProducts(); // executa somente uma vez
-  }, []); // 1º parametro é uma função, 2º parâmetro é um array de dependencias
+    getMovies();
+  }, []);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.h1}>Tela Inicial</Text>
+      <Text style={styles.h1}>Filmes</Text>
+
+      {/* {loading && <Text>Carregando...</Text>} */}
+      {loading && (
+        <>
+          <MovieItemSkeleton />
+          <MovieItemSkeleton />
+          <MovieItemSkeleton />
+        </>
+      )}
+      {!loading && movies.length === 0 && <Text>Não há filmes na lista</Text>}
+
+      {/* <Text>Quantidade de filmes: {movies.length}</Text> */}
+      {!loading &&
+        movies.length > 0 &&
+        movies.map((movie) => <MovieItem key={movie.id} movie={movie} />)}
     </View>
   );
 }
@@ -25,10 +45,10 @@ export default function Screen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
   },
   h1: {
-    fontSize: 22,
+    fontSize: 30,
+    margin: 20,
+    textAlign: "center",
   },
 });
